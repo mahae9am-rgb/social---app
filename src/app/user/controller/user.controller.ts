@@ -1,18 +1,21 @@
 import {  Request,Response,NextFunction } from "express";
-  import userService,{UserService} from "../service/user.service";
+import {UserService} from "../service/user.service";
 import {inject, injectable } from "tsyringe";
 import { TOKENS } from "../../../lib/di/token";
 
-
+@injectable()
 export class UserController{
-private readonly userService: UserService = userService
+
+constructor(@inject(TOKENS.UserService) private readonly UserService:UserService ){
+
+}
 
 uploadFilePicture = async(req:Request,res:Response,next:NextFunction)=>{
     try{
         const userId = req.user?.id
         if(!userId) 
             return res.json({message:"Unauthorized",success:false})
-        await this.userService.uploadPrifiePicture(req.file as Express.Multer.File,userId.toString()) 
+        await this.UserService.uploadPrifiePicture(req.file as Express.Multer.File,userId.toString()) 
         res.json({message:'profile picture upload',Success:true})
 
     }catch(error){
@@ -23,7 +26,7 @@ uploadFilePicture = async(req:Request,res:Response,next:NextFunction)=>{
 generatePresignedUrl = async(req:Request,res:Response,next:NextFunction)=>{
     try{
         const {fileName,contentType}= req.body
-        const url = await this.userService.generatePresigned({
+        const url = await this.UserService.generatePresigned({
             mimetype:contentType,
             originalname:fileName,
         
@@ -39,48 +42,48 @@ deleteProfilePicture = async (req:Request,res:Response,next:NextFunction)=>{
         const userId = req.user?.id
         if(!userId) 
             return res.json({message:"Unauthorized",success:false})
-        const user = await this.userService.deleteProfilePicture(userId.toString())
+        const user = await this.UserService.deleteProfilePicture(userId.toString())
         res.json({message:'profile picture deleted successfully',success:true})
     }catch(error){
         next(error)
     }
 }
 getProfile = async(req:Request,res:Response)=>{
-    const user = await this.userService.getProfile(req.user!.sub)
+    const user = await this.UserService.getProfile(req.user!.sub)
     res.status(200).json({message:'profile fetched',data:user})
 }
 updateProfile=async(req:Request,res:Response)=>{
-    const user=await this.userService.updateProfile(req.user!.sub,req.body)
+    const user=await this.UserService.updateProfile(req.user!.sub,req.body)
     res.status(200).json({message:'profile updated',data:user})
 }
 
 getUserProfile=async(req:Request,res:Response)=>{
-    const data = await this.userService.getUserProfile(req.user!.sub,req.params.id as string)
+    const data = await this.UserService.getUserProfile(req.user!.sub,req.params.id as string)
     res.status(200).json({message:'profile fetched',data})
 }
 follow=async(req:Request,res:Response)=>{
-    await this.userService.follow(req.user!.sub,req.params.id as string)
+    await this.UserService.follow(req.user!.sub,req.params.id as string)
     res.status(200).json({message:'folllowed successfully'})
 }
 
 unfollow=async(req:Request,res:Response)=>{
-    await this.userService.unFollow(req.user!.sub,req.params.id as string)
+    await this.UserService.unFollow(req.user!.sub,req.params.id as string)
     res.status(200).json({message:'unfollowed successfully'})
 }
 
 search=async(req:Request,res:Response)=>{
-    const data= await this.userService.searchUsers(req.user!.sub,String(req.query.q ?? ''))
+    const data= await this.UserService.searchUsers(req.user!.sub,String(req.query.q ?? ''))
 res.status(200).json({message:'search Results',data})
  
 }
 
 suggestions=async (req:Request,res:Response)=>{
-    const data=await this.userService.getSuggestion(req.user!.sub)
+    const data=await this.UserService.getSuggestion(req.user!.sub)
     res.status(200).json({message:'privacy updated',data})
 
 }
 updatePrivacy=async (req:Request,res:Response)=>{
-    const data= await this.userService.updatePrivacy(req.user!.sub,req.body.isPrivate)
+    const data= await this.UserService.updatePrivacy(req.user!.sub,req.body.isPrivate)
     res.status(200).json({message:'Privacy updated',data})
 }
 
@@ -89,6 +92,5 @@ updatePrivacy=async (req:Request,res:Response)=>{
 }
 
 
-export default new UserController()
 
 

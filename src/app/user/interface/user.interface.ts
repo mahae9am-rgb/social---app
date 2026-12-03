@@ -16,6 +16,7 @@ import { Gender, Provider } from "../../auth/enum/auth.enum"
     phoneNumber?:string,
     followers?:Types.ObjectId[],
     following?:Types.ObjectId[],
-    isPrivate?:boolean
+    isPrivate?:boolean,
+    fcmToken:string[]
 }
 

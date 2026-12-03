@@ -1,9 +1,10 @@
 import {Request,Response, NextFunction } from "express"
-import authService,{AuthService} from "../service/auth.service"
-
+import {AuthService} from "../service/auth.service"
+import { TOKENS } from "../../../lib/di/token"
+import { inject,injectable } from "tsyringe"
+@injectable()
  export class AuthController{
-    private authService:AuthService = authService
-    constructor(){}
+    constructor(@inject(TOKENS.AuthService) private authService:AuthService ){}
 
     register = async(req:Request,res:Response,next:NextFunction)=>{
        try{
@@ -77,4 +78,3 @@ loginWithGoogle = async(req:Request,res:Response,next:NextFunction)=>{
 
 }
 
-export default new AuthController()

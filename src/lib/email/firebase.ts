@@ -13,7 +13,7 @@ export class FirebaseProvider implements INotficitionProvider{
 
 
     }
-    async send(to:string,title:string,body:string):Promise<void>{
+    async sendEmail(to:string,title:string,body:string):Promise<void>{
         const message ={
             token:to,
             notification:{

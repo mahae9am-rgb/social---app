@@ -1,7 +1,6 @@
 import {UserRepository}  from "../../user/repository/user.repository";
 import { RegisterDto ,LoginDto,VerifyAccountDto,SendOtpDto,ResetPasswordDto,VerifyCodeToLogin, forgetPasswordDto} from "../dto";
 import { invalidCode, otpExpiresin, userAlreadtyExist, userNotExist, userNotVerified } from "../error";
-import { NodemailerProvider } from "../../pkg/email/nodemailer";
 import { hashPassword,comparePassword,generateAccessToken,generateRefreshToken } from "../utilis";
 import { generateOtpCode } from "../../../lib/utilis/error";
 import { toSeconds } from "../../pkg/utilis/time";
@@ -13,22 +12,18 @@ import { Provider } from "../enum/auth.enum";
 import jwt from 'jsonwebtoken'
 import {verifyGoogleToken} from './google.auth'
 import { JwtPayload } from "jsonwebtoken";
+import { INotficitionProvider } from "../../../lib/email/notification.interface";
+import { inject, injectable } from "tsyringe";
+import { TOKENS } from "../../../lib/di/token";
 
 
-
+@injectable()
 export class AuthService{
     private twoStepVerficationKey = '2-step-verification'
     private sendOtpKey = 'otp:'
-    private readonly  userRepository : UserRepository= new UserRepository()
-    private readonly mailProvider : MailProvider
-    constructor() {
-  this.mailProvider = new NodemailerProvider({
-    host: env.mail.host,
-    port: env.mail.port,
-    user: env.mail.user,
-    pass: env.mail.pass,
-    fromEmail: env.mail.fromEmail,
-  });
+    constructor(@inject(TOKENS.NodemailerProvider) private readonly mailProvider:INotficitionProvider,
+                        @inject(TOKENS.UserRepository)private readonly userRepository:UserRepository)
+    {
 }
  
    register=async(registerDto:RegisterDto) => {
@@ -58,7 +53,7 @@ await this.mailProvider.sendEmail(
 
 const cachCode = await cacheProvider.get(`otp:verify:${verifyAccountDto.email}`)
      if(!cachCode) throw otpExpiresin
-     if(cachCode!==verifyAccountDto.code) {throw invalidCode}
+if (String(cachCode) !== String(verifyAccountDto.code).trim()) throw invalidCode
 const updateUser = await this.userRepository.update({email:verifyAccountDto.email},{isVerified:true},{})
  await cacheProvider.del(`otp:verify:${verifyAccountDto.email}`)
 return updateUser
@@ -185,7 +180,6 @@ return { accessToken,refreshToken}
 
 
 }
-export default new AuthService()
 
  
 

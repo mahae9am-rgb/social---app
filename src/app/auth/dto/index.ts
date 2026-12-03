@@ -15,7 +15,8 @@ export interface VerifyAccountDto{
 
 export interface LoginDto{
     email:string,
-    password:string
+    password:string,
+    fcmToken:string
 }
 export interface SendOtpDto{
     email:string

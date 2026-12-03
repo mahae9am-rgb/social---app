@@ -1,10 +1,11 @@
 import { Router } from "express";
 import { multerUploadSingleFile } from "../../lib/media/multer";
-import  userController  from "./controller/user.controller";
+import  { UserController }  from "./controller/user.controller";
 import { authGuard } from "../../lib/guard/auth.guard";
-import authController from "../auth/controller/auth.controller";
-import userRepository from "./repository/user.repository";
+import { container } from "tsyringe";
+import { TOKENS } from "../../lib/di/token";
 
+export const userController= container.resolve<UserController>(TOKENS.UserController)
 export const router = Router()
 
 router.post('/users/profile',multerUploadSingleFile('pp'),userController.uploadFilePicture)
